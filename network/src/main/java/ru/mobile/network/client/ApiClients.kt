@@ -1,199 +1,68 @@
 package ru.mobile.network.client
 
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
-import ru.mobile.network.api.ChampApiService
+import ru.mobile.network.api.ChampApi
 import ru.mobile.network.model.*
 import ru.mobile.network.result.NetworkResult
 import ru.mobile.network.result.safeApiCall
 import ru.mobile.network.session.SessionManager
-import java.io.File
 
 /**
- * Контракт клиента авторизации и управления сессией (ISP).
+ * Контракты и реализации клиентов API (ISP & SRP).
  * Дата создания: 16-12-2026
  * Автор создания: Участник - 4
  */
 interface AuthClient {
-    /** Выполняет вход по email и паролю и сохраняет токен сессии. */
-    suspend fun login(request: LoginRequest): NetworkResult<ApiResponse<AuthDataDto>>
-
-    /** Регистрирует нового игрока и сохраняет токен сессии. */
-    suspend fun register(request: RegisterRequest): NetworkResult<ApiResponse<AuthDataDto>>
-
-    /** Завершает текущую сессию на сервере и очищает локальный токен. */
+    suspend fun login(req: LoginRequest): NetworkResult<ApiResponse<AuthDataDto>>
+    suspend fun register(req: RegisterRequest): NetworkResult<ApiResponse<AuthDataDto>>
     suspend fun logout(): NetworkResult<ApiResponse<Unit>>
 }
 
-/**
- * Контракт клиента профиля и статистики пользователя (ISP).
- * Дата создания: 16-12-2026
- * Автор создания: Участник - 4
- */
 interface ProfileClient {
-    /** Возвращает данные профиля текущего авторизованного игрока. */
     suspend fun getMyProfile(): NetworkResult<ApiResponse<UserDto>>
-
-    /** Возвращает данные профиля игрока по его идентификатору. */
-    suspend fun getUserProfile(userId: String): NetworkResult<ApiResponse<UserDto>>
-
-    /** Обновляет текстовые поля профиля текущего игрока. */
-    suspend fun updateProfile(request: UpdateProfileRequest): NetworkResult<ApiResponse<UserDto>>
-
-    /** Обновляет профиль и загружает файл аватара (JPEG/PNG). */
-    suspend fun updateProfileWithAvatar(
-        fullName: String?,
-        username: String?,
-        phone: String?,
-        avatarFile: File?
-    ): NetworkResult<ApiResponse<UserDto>>
-
-    /** Возвращает недельную статистику текущего игрока. */
-    suspend fun getMyStatistics(timeZone: String? = null): NetworkResult<ApiResponse<StatisticsDto>>
+    suspend fun getUserProfile(id: String): NetworkResult<ApiResponse<UserDto>>
+    suspend fun updateProfile(req: UpdateProfileRequest): NetworkResult<ApiResponse<UserDto>>
+    suspend fun getMyStatistics(tz: String? = null): NetworkResult<ApiResponse<StatisticsDto>>
 }
 
-/**
- * Контракт клиента управления играми (ISP).
- * Дата создания: 16-12-2026
- * Автор создания: Участник - 4
- */
 interface GameClient {
-    /** Создаёт новую игру. */
-    suspend fun createGame(request: CreateGameRequest): NetworkResult<ApiResponse<GameDto>>
-
-    /** Возвращает список игр с опциональной фильтрацией. */
-    suspend fun getGames(
-        status: String? = null,
-        category: String? = null,
-        mine: Boolean? = null,
-        order: String? = null,
-        page: Int? = null,
-        limit: Int? = null
-    ): NetworkResult<ApiResponse<List<GameDto>>>
-
-    /** Возвращает подробную информацию об игре и пазл. */
-    suspend fun getGameInfo(gameId: String): NetworkResult<ApiResponse<GameDto>>
-
-    /** Подключает текущего игрока к игре. */
-    suspend fun joinGame(gameId: String, notifyBeforeStart: Boolean = true): NetworkResult<ApiResponse<GameDto>>
-
-    /** Отправляет результат завершения или выхода из игры. */
-    suspend fun submitGameResult(gameId: String, request: SubmitResultRequest): NetworkResult<ApiResponse<GameDto>>
+    suspend fun createGame(req: CreateGameRequest): NetworkResult<ApiResponse<GameDto>>
+    suspend fun getGames(status: String? = null, category: String? = null, mine: Boolean? = null): NetworkResult<ApiResponse<List<GameDto>>>
+    suspend fun getGameInfo(id: String): NetworkResult<ApiResponse<GameDto>>
+    suspend fun joinGame(id: String): NetworkResult<ApiResponse<GameDto>>
+    suspend fun submitGameResult(id: String, req: SubmitResultRequest): NetworkResult<ApiResponse<GameDto>>
 }
 
-/**
- * Реализация клиента авторизации.
- * Дата создания: 16-12-2026
- * Автор создания: Участник - 4
- */
 internal class AuthClientImpl(
-    private val api: ChampApiService,
-    private val sessionManager: SessionManager
+    private val api: ChampApi,
+    private val session: SessionManager
 ) : AuthClient {
-
-    override suspend fun login(request: LoginRequest): NetworkResult<ApiResponse<AuthDataDto>> {
-        val result = safeApiCall("AuthClient", "Авторизация") { api.login(request) }
-        if (result is NetworkResult.Success) {
-            result.data.data?.token?.let { sessionManager.saveAccessToken(it) }
+    override suspend fun login(req: LoginRequest) =
+        safeApiCall("AuthClient", "Вход") { api.login(req) }.also {
+            if (it is NetworkResult.Success) it.data.data?.token?.let(session::saveAccessToken)
         }
-        return result
-    }
 
-    override suspend fun register(request: RegisterRequest): NetworkResult<ApiResponse<AuthDataDto>> {
-        val result = safeApiCall("AuthClient", "Регистрация") { api.register(request) }
-        if (result is NetworkResult.Success) {
-            result.data.data?.token?.let { sessionManager.saveAccessToken(it) }
+    override suspend fun register(req: RegisterRequest) =
+        safeApiCall("AuthClient", "Регистрация") { api.register(req) }.also {
+            if (it is NetworkResult.Success) it.data.data?.token?.let(session::saveAccessToken)
         }
-        return result
-    }
 
-    override suspend fun logout(): NetworkResult<ApiResponse<Unit>> {
-        val result = safeApiCall("AuthClient", "Выход из аккаунта") { api.logout() }
-        if (result is NetworkResult.Success) {
-            sessionManager.clearSession()
+    override suspend fun logout() =
+        safeApiCall("AuthClient", "Выход") { api.logout() }.also {
+            if (it is NetworkResult.Success) session.clearSession()
         }
-        return result
-    }
 }
 
-/**
- * Реализация клиента профиля и статистики.
- * Дата создания: 16-12-2026
- * Автор создания: Участник - 4
- */
-internal class ProfileClientImpl(
-    private val api: ChampApiService
-) : ProfileClient {
-
-    override suspend fun getMyProfile() =
-        safeApiCall("ProfileClient", "Получение своего профиля") { api.getMyProfile() }
-
-    override suspend fun getUserProfile(userId: String) =
-        safeApiCall("ProfileClient", "Получение профиля игрока $userId") { api.getUserProfile(userId) }
-
-    override suspend fun updateProfile(request: UpdateProfileRequest) =
-        safeApiCall("ProfileClient", "Изменение профиля") { api.updateProfile(request) }
-
-    override suspend fun updateProfileWithAvatar(
-        fullName: String?,
-        username: String?,
-        phone: String?,
-        avatarFile: File?
-    ): NetworkResult<ApiResponse<UserDto>> {
-        val textType = "text/plain".toMediaTypeOrNull()
-        val avatarPart = avatarFile?.let { file ->
-            val reqFile = file.asRequestBody("image/*".toMediaTypeOrNull())
-            MultipartBody.Part.createFormData("avatar", file.name, reqFile)
-        }
-        return safeApiCall("ProfileClient", "Обновление профиля с фото") {
-            api.updateProfileMultipart(
-                fullName = fullName?.toRequestBody(textType),
-                username = username?.toRequestBody(textType),
-                phone = phone?.toRequestBody(textType),
-                avatar = avatarPart
-            )
-        }
-    }
-
-    override suspend fun getMyStatistics(timeZone: String?) =
-        safeApiCall("ProfileClient", "Получение статистики") { api.getMyStatistics(timeZone) }
+internal class ProfileClientImpl(private val api: ChampApi) : ProfileClient {
+    override suspend fun getMyProfile() = safeApiCall("ProfileClient", "Мой профиль") { api.getMyProfile() }
+    override suspend fun getUserProfile(id: String) = safeApiCall("ProfileClient", "Профиль $id") { api.getUserProfile(id) }
+    override suspend fun updateProfile(req: UpdateProfileRequest) = safeApiCall("ProfileClient", "Обновление профиля") { api.updateProfile(req) }
+    override suspend fun getMyStatistics(tz: String?) = safeApiCall("ProfileClient", "Статистика") { api.getMyStatistics(tz) }
 }
 
-/**
- * Реализация клиента управления играми.
- * Дата создания: 16-12-2026
- * Автор создания: Участник - 4
- */
-internal class GameClientImpl(
-    private val api: ChampApiService
-) : GameClient {
-
-    override suspend fun createGame(request: CreateGameRequest) =
-        safeApiCall("GameClient", "Создание игры") { api.createGame(request) }
-
-    override suspend fun getGames(
-        status: String?,
-        category: String?,
-        mine: Boolean?,
-        order: String?,
-        page: Int?,
-        limit: Int?
-    ) = safeApiCall("GameClient", "Получение списка игр") {
-        api.getGames(status, category, mine, order, page, limit)
-    }
-
-    override suspend fun getGameInfo(gameId: String) =
-        safeApiCall("GameClient", "Информация об игре $gameId") { api.getGameInfo(gameId) }
-
-    override suspend fun joinGame(gameId: String, notifyBeforeStart: Boolean) =
-        safeApiCall("GameClient", "Подключение к игре $gameId") {
-            api.joinGame(gameId, JoinGameRequest(notifyBeforeStart))
-        }
-
-    override suspend fun submitGameResult(gameId: String, request: SubmitResultRequest) =
-        safeApiCall("GameClient", "Сохранение результата игры $gameId") {
-            api.submitGameResult(gameId, request)
-        }
+internal class GameClientImpl(private val api: ChampApi) : GameClient {
+    override suspend fun createGame(req: CreateGameRequest) = safeApiCall("GameClient", "Создание игры") { api.createGame(req) }
+    override suspend fun getGames(status: String?, category: String?, mine: Boolean?) = safeApiCall("GameClient", "Список игр") { api.getGames(status, category, mine) }
+    override suspend fun getGameInfo(id: String) = safeApiCall("GameClient", "Детали игры $id") { api.getGameInfo(id) }
+    override suspend fun joinGame(id: String) = safeApiCall("GameClient", "Вход в игру $id") { api.joinGame(id) }
+    override suspend fun submitGameResult(id: String, req: SubmitResultRequest) = safeApiCall("GameClient", "Результат игры $id") { api.submitGameResult(id, req) }
 }
