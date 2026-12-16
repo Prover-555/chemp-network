@@ -7,5 +7,5 @@ package ru.mobile.network.config
  */
 data class NetworkConfig(
     val baseUrl: String = "https://rebyte.fun",
-    val apiKey: String = ""
+    val apiKey: String = "imk_n-lUTo_B4Okn0DH1qrOnKZ7jeGv_tvivN4eS1a6G9JY"
 )
