@@ -5,7 +5,7 @@ import retrofit2.http.*
 import ru.mobile.network.model.*
 
 /**
- * Retrofit API со всеми 11 запросами Champ API.
+ * Retrofit API со всеми 11 запросами.
  * Дата создания: 16-12-2026
  * Автор создания: Участник - 4
  */

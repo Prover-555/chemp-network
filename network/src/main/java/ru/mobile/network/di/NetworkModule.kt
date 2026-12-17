@@ -1,19 +1,26 @@
 package ru.mobile.network.di
 
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import ru.mobile.network.api.ChampApi
 import ru.mobile.network.client.*
 import ru.mobile.network.config.NetworkConfig
 import ru.mobile.network.session.SessionManager
 
 /**
- * Фабрика инициализации сетевого слоя и предоставления клиентов (DI).
- * Дата создания: 16-12-2026
+ * Класс для создания и настройки клиентов.
+ * Дата создания: 17-12-2026
  * Автор создания: Участник - 4
  */
 class NetworkModule(config: NetworkConfig, session: SessionManager) {
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     private val client = OkHttpClient.Builder()
         .addInterceptor { chain ->
@@ -27,7 +34,7 @@ class NetworkModule(config: NetworkConfig, session: SessionManager) {
     private val api: ChampApi = Retrofit.Builder()
         .baseUrl(config.baseUrl)
         .client(client)
-        .addConverterFactory(GsonConverterFactory.create())
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(ChampApi::class.java)
 
