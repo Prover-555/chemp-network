@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 /**
- * Модели запросов и ответов Champ API v1 (Kotlinx Serialization).
+ * Модели запросов и ответов.
  * Дата создания: 17-12-2026
  * Автор создания: Участник - 4
  */
@@ -19,7 +19,6 @@ data class ApiResponse<T>(
 @Serializable
 data class ApiError(val code: String? = null, val message: String? = null)
 
-// --- Запросы ---
 @Serializable
 data class LoginRequest(val email: String, val password: String)
 
@@ -63,7 +62,6 @@ data class SubmitResultRequest(
     @SerialName("moves_count") val movesCount: Int = 0
 )
 
-// --- Ответы ---
 @Serializable
 data class AuthDataDto(val token: String, val user: UserDto? = null)
 
