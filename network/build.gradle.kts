@@ -1,12 +1,15 @@
 plugins {
     alias(libs.plugins.android.library)
     id("org.jetbrains.kotlin.plugin.serialization") version "2.2.10"
+    id("maven-publish")
 }
 
 android {
     namespace = "ru.mobile.network"
     compileSdk {
-        version = release(37)
+        version = release(37){
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -24,6 +27,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    publishing {
+        singleVariant("release") { withSourcesJar() }
+    }
 }
 
 dependencies {
@@ -35,4 +41,17 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}
+
+afterEvaluate {
+    extensions.configure<PublishingExtension> {
+        publications {
+            create<MavenPublication>("release") {
+                from(components["release"])
+                groupId = "com.github.Prover-555"
+                artifactId = "chemp"
+                version = "v1.0.2"
+            }
+        }
+    }
 }
