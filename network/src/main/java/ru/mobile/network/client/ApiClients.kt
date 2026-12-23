@@ -7,7 +7,7 @@ import ru.mobile.network.result.safeApiCall
 import ru.mobile.network.session.SessionManager
 
 /**
- * Контракты и реализации клиентов API (ISP & SRP).
+ * Контракты и реализации клиентов API.
  * Дата создания: 16-12-2026
  * Автор создания: Участник - 4
  */

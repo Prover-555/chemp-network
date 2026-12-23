@@ -38,7 +38,13 @@ class NetworkModule(config: NetworkConfig, session: SessionManager) {
         .build()
         .create(ChampApi::class.java)
 
+    // Клиент для отправки запросов авторизации, регистрации и выхода.
     val authClient: AuthClient = AuthClientImpl(api, session)
+
+    // Клиент для получения, редактирования профиля и статистики игрока.
     val profileClient: ProfileClient = ProfileClientImpl(api)
+
+    // Клиент для создания, поиска и прохождения игр.
     val gameClient: GameClient = GameClientImpl(api)
+
 }
