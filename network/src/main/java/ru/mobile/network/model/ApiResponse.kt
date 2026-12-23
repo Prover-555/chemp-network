@@ -89,14 +89,26 @@ data class GameDto(
     @SerialName("starts_at") val startsAt: String? = null,
     @SerialName("ends_at") val endsAt: String? = null,
     @SerialName("max_players") val maxPlayers: Int = 5,
-    val players: List<UserDto> = emptyList(),
-    val puzzle: JsonElement? = null
+    val players: List<UserDto> = emptyList()
+)
+
+@Serializable
+data class PlayedGamesDto(
+    val circle: Int = 0,
+    val image: Int = 0
+)
+
+@Serializable
+data class DayStatDto(
+    val day: String = "",
+    val count: Int = 0
 )
 
 @Serializable
 data class StatisticsDto(
     val earnings: Double = 0.0,
-    @SerialName("played_games") val playedGames: JsonElement? = null,
-    @SerialName("scheduled_games") val scheduledGames: JsonElement? = null,
-    val days: List<JsonElement> = emptyList()
+    @SerialName("played_games") val playedGames: PlayedGamesDto = PlayedGamesDto(),
+    @SerialName("scheduled_games") val scheduledGames: Int = 0,
+    val days: List<DayStatDto> = emptyList()
 )
+
