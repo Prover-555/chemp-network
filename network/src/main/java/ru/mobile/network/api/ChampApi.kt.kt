@@ -49,4 +49,10 @@ internal interface ChampApi {
 
     @POST("api/v1/games/{id}/result")
     suspend fun submitGameResult(@Path("id") id: String, @Body req: SubmitResultRequest): Response<ApiResponse<GameDto>>
+
+    @GET("api/v1/players/popular")
+    suspend fun getPopularPlayers(@Query("limit") limit: Int = 10): Response<ApiResponse<List<UserDto>>>
+
+    @GET("api/v1/arena/online")
+    suspend fun getOnlinePlayers(): Response<ApiResponse<List<UserDto>>>
 }

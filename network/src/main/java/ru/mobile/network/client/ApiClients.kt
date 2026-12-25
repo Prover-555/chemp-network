@@ -22,6 +22,8 @@ interface ProfileClient {
     suspend fun getUserProfile(id: String): NetworkResult<ApiResponse<UserDto>>
     suspend fun updateProfile(req: UpdateProfileRequest): NetworkResult<ApiResponse<UserDto>>
     suspend fun getMyStatistics(tz: String? = null): NetworkResult<ApiResponse<StatisticsDto>>
+    suspend fun getPopularPlayers(limit: Int = 10): NetworkResult<ApiResponse<List<UserDto>>>
+    suspend fun getOnlinePlayers(): NetworkResult<ApiResponse<List<UserDto>>>
 }
 
 interface GameClient {
@@ -57,6 +59,8 @@ internal class ProfileClientImpl(private val api: ChampApi) : ProfileClient {
     override suspend fun getUserProfile(id: String) = safeApiCall("ProfileClient", "Профиль $id") { api.getUserProfile(id) }
     override suspend fun updateProfile(req: UpdateProfileRequest) = safeApiCall("ProfileClient", "Обновление профиля") { api.updateProfile(req) }
     override suspend fun getMyStatistics(tz: String?) = safeApiCall("ProfileClient", "Статистика") { api.getMyStatistics(tz) }
+    override suspend fun getPopularPlayers(limit: Int) = safeApiCall("ProfileClient", "Популярные игроки") { api.getPopularPlayers(limit) }
+    override suspend fun getOnlinePlayers() = safeApiCall("ProfileClient", "Онлайн игроки") { api.getOnlinePlayers() }
 }
 
 internal class GameClientImpl(private val api: ChampApi) : GameClient {
