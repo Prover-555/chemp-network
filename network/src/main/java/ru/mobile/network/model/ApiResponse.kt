@@ -89,7 +89,8 @@ data class GameDto(
     @SerialName("starts_at") val startsAt: String? = null,
     @SerialName("ends_at") val endsAt: String? = null,
     @SerialName("max_players") val maxPlayers: Int = 5,
-    val players: List<UserDto> = emptyList()
+    val players: List<UserDto> = emptyList(),
+    val puzzle: JsonElement? = null
 )
 
 @Serializable
