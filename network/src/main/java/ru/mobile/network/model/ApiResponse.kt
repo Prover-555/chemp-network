@@ -107,9 +107,16 @@ data class DayStatDto(
 
 @Serializable
 data class StatisticsDto(
-    val earnings: Double = 0.0,
+    val earnings: EarningsDto = EarningsDto(),
     @SerialName("played_games") val playedGames: PlayedGamesDto = PlayedGamesDto(),
-    @SerialName("scheduled_games") val scheduledGames: Int = 0,
+    @SerialName("scheduled_games") val scheduledGames: JsonElement? = null,
     val days: List<DayStatDto> = emptyList()
 )
+
+@Serializable
+data class EarningsDto(
+    val total: Double = 0.0,
+    @SerialName("by_day") val byDay: List<JsonElement> = emptyList()
+)
+
 
