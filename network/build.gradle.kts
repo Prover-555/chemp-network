@@ -50,7 +50,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.Prover-555"
                 artifactId = "chemp"
-                version = "v1.0.5"
+                version = "v1.0.6"
             }
         }
     }
