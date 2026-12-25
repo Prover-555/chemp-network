@@ -1,11 +1,12 @@
 package ru.mobile.network.api
 
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
 import ru.mobile.network.model.*
 
 /**
- * Retrofit API со всеми 11 запросами.
+ * Retrofit API со всеми 11 запросами + 3 дополнительных.
  * Дата создания: 16-12-2026
  * Автор создания: Участник - 4
  */
@@ -55,4 +56,10 @@ internal interface ChampApi {
 
     @GET("api/v1/arena/online")
     suspend fun getOnlinePlayers(): Response<ApiResponse<List<UserDto>>>
+
+    @Multipart
+    @PATCH("api/v1/users/me")
+    suspend fun uploadAvatar(
+        @Part avatar: MultipartBody.Part
+    ): Response<ApiResponse<UserDto>>
 }
