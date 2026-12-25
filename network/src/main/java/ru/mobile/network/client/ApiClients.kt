@@ -1,5 +1,8 @@
 package ru.mobile.network.client
 
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import ru.mobile.network.api.ChampApi
 import ru.mobile.network.model.*
 import ru.mobile.network.result.NetworkResult
@@ -24,6 +27,8 @@ interface ProfileClient {
     suspend fun getMyStatistics(tz: String? = null): NetworkResult<ApiResponse<StatisticsDto>>
     suspend fun getPopularPlayers(limit: Int = 10): NetworkResult<ApiResponse<List<UserDto>>>
     suspend fun getOnlinePlayers(): NetworkResult<ApiResponse<List<UserDto>>>
+    suspend fun uploadAvatar(bytes: ByteArray, fileName: String = "avatar.jpg"): NetworkResult<ApiResponse<UserDto>>
+
 }
 
 interface GameClient {
@@ -61,6 +66,13 @@ internal class ProfileClientImpl(private val api: ChampApi) : ProfileClient {
     override suspend fun getMyStatistics(tz: String?) = safeApiCall("ProfileClient", "Статистика") { api.getMyStatistics(tz) }
     override suspend fun getPopularPlayers(limit: Int) = safeApiCall("ProfileClient", "Популярные игроки") { api.getPopularPlayers(limit) }
     override suspend fun getOnlinePlayers() = safeApiCall("ProfileClient", "Онлайн игроки") { api.getOnlinePlayers() }
+    override suspend fun uploadAvatar(bytes: ByteArray, fileName: String) =
+        safeApiCall("ProfileClient", "Загрузка аватара") {
+            val body = bytes.toRequestBody("image/jpeg".toMediaType())
+            val part = MultipartBody.Part.createFormData("avatar", fileName, body)
+            api.uploadAvatar(part)
+        }
+
 }
 
 internal class GameClientImpl(private val api: ChampApi) : GameClient {
