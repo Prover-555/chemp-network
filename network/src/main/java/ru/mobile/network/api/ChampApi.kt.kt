@@ -1,5 +1,6 @@
 package ru.mobile.network.api
 
+import kotlinx.serialization.json.JsonElement
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -49,7 +50,10 @@ internal interface ChampApi {
     suspend fun getMyStatistics(@Query("tz") tz: String? = null): Response<ApiResponse<StatisticsDto>>
 
     @POST("api/v1/games/{id}/result")
-    suspend fun submitGameResult(@Path("id") id: String, @Body req: SubmitResultRequest): Response<ApiResponse<GameDto>>
+    suspend fun submitGameResult(
+        @Path("id") id: String,
+        @Body req: SubmitResultRequest
+    ): Response<ApiResponse<JsonElement>>
 
     @GET("api/v1/players/popular")
     suspend fun getPopularPlayers(@Query("limit") limit: Int = 10): Response<ApiResponse<List<UserDto>>>

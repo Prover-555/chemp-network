@@ -1,5 +1,6 @@
 package ru.mobile.network.client
 
+import kotlinx.serialization.json.JsonElement
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -36,7 +37,8 @@ interface GameClient {
     suspend fun getGames(status: String? = null, category: String? = null, mine: Boolean? = null): NetworkResult<ApiResponse<List<GameDto>>>
     suspend fun getGameInfo(id: String): NetworkResult<ApiResponse<GameDto>>
     suspend fun joinGame(id: String): NetworkResult<ApiResponse<GameDto>>
-    suspend fun submitGameResult(id: String, req: SubmitResultRequest): NetworkResult<ApiResponse<GameDto>>
+    suspend fun submitGameResult(id: String, req: SubmitResultRequest): NetworkResult<ApiResponse<JsonElement>>
+
 }
 
 internal class AuthClientImpl(
@@ -80,5 +82,7 @@ internal class GameClientImpl(private val api: ChampApi) : GameClient {
     override suspend fun getGames(status: String?, category: String?, mine: Boolean?) = safeApiCall("GameClient", "Список игр") { api.getGames(status, category, mine) }
     override suspend fun getGameInfo(id: String) = safeApiCall("GameClient", "Детали игры $id") { api.getGameInfo(id) }
     override suspend fun joinGame(id: String) = safeApiCall("GameClient", "Вход в игру $id") { api.joinGame(id) }
-    override suspend fun submitGameResult(id: String, req: SubmitResultRequest) = safeApiCall("GameClient", "Результат игры $id") { api.submitGameResult(id, req) }
+    override suspend fun submitGameResult(id: String, req: SubmitResultRequest) =
+        safeApiCall("GameClient", "Результат игры $id") { api.submitGameResult(id, req) }
+
 }
